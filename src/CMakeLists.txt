@@ -72,6 +72,8 @@ if(SLEEKOCPP_BUILD_GUI)
         gui/TransactionsWidget.cpp
         gui/Theme.h
         gui/Theme.cpp
+        gui/WindowChrome.h
+        gui/WindowChrome.cpp
     )
     target_include_directories(sleekocpp_gui PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
     target_link_libraries(sleekocpp_gui PUBLIC sleekocpp_core Qt6::Widgets)

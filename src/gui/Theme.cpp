@@ -46,7 +46,10 @@ QString hex(const QColor &c)
 QString styleSheet()
 {
     QString qss = R"(
-QMainWindow, QDialog, QScrollArea, QScrollArea > QWidget > QWidget { background: @white; }
+/* Page background is Light Green; content sits on white cards. Dialogs stay white. */
+QMainWindow { background: @lightgreen; }
+QDialog, QScrollArea, QScrollArea > QWidget > QWidget { background: @white; }
+QWidget#card { background: @white; border: 1px solid @lightgrey; border-radius: 2px; }
 QWidget { color: @black; }
 QToolTip { background: @black; color: @white; border: none; padding: 4px 8px; }
 
@@ -54,6 +57,9 @@ QToolTip { background: @black; color: @white; border: none; padding: 4px 8px; }
 QWidget#appHeader { background: @green; }
 QLabel#appName { font-size: 17px; padding-right: 32px; }
 QLabel#logoPlaceholder { border: 1px dashed @black; padding: 4px 8px; margin: 12px 8px; font-size: 11px; }
+QToolButton#windowButton { background: transparent; border: none; border-radius: 2px; padding: 6px; margin-left: 4px; }
+QToolButton#windowButton:hover { background: @lightgreen; }
+QToolButton#windowButton:pressed { background: @lightgrey; }
 QTabBar#mainNav { background: transparent; }
 QTabBar#mainNav::tab { background: transparent; border: none; border-bottom: 3px solid transparent;
                        padding: 10px 4px 9px 4px; margin-right: 24px; font-weight: 500; }
@@ -79,7 +85,7 @@ QPushButton:hover, QToolButton:hover { background: @lightgreen; }
 QPushButton:pressed, QToolButton:pressed, QToolButton:open { background: @green; }
 QPushButton:focus, QToolButton:focus { border: 2px solid @orange; padding: 4px 15px; }
 QPushButton:disabled, QToolButton:disabled { background: @lightgrey; border-color: @lightgrey; color: @darkgrey; }
-QPushButton[primary="true"] { background: @orange; border-color: @orange; color: @black; }
+QPushButton[primary="true"] { background: @orange; border-color: @orange; color: @black; font-weight: 600; }
 QPushButton[primary="true"]:hover { background: #E08A44; border-color: #E08A44; }
 QPushButton[primary="true"]:focus { border: 2px solid @black; }
 QPushButton[primary="true"]:disabled { background: @lightgrey; border-color: @lightgrey; color: @darkgrey; }
@@ -146,8 +152,8 @@ QMenu::item { padding: 6px 24px 6px 28px; }
 QMenu::item:selected { background: @lightgreen; color: @black; }
 QMenu::separator { height: 1px; background: @lightgrey; margin: 4px 0; }
 
-QSplitter::handle { background: @white; }
-QSplitter::handle:hover { background: @lightgreen; }
+QSplitter::handle { background: transparent; }
+QSplitter::handle:hover { background: @green; }
 QSplitter::handle:horizontal { width: 9px; }
 QSplitter::handle:vertical { height: 9px; }
 
@@ -164,7 +170,7 @@ QScrollBar::add-page, QScrollBar::sub-page { background: none; }
 QLabel[role="title"] { font-size: 24px; font-weight: 300; }
 QLabel[role="fieldLabel"] { color: @darkgrey; }
 QLabel[role="hint"] { color: @darkgrey; }
-QLabel[role="emptyState"] { background: @lightgreen; color: @black; padding: 32px; }
+QLabel[role="emptyState"] { background: transparent; color: @black; border: 1px dashed @middlegrey; border-radius: 2px; padding: 32px; }
 
 /* Command outcome: quiet confirmation with a green bar, or an error in red. */
 QLabel[outcome="ok"] { color: @black; background: @lightgreen; border: none; border-left: 4px solid @green; }
@@ -218,7 +224,7 @@ void apply(QApplication &app)
     QApplication::setStyle(new Style);
 
     QPalette p;
-    p.setColor(QPalette::Window, White);
+    p.setColor(QPalette::Window, LightGreen);
     p.setColor(QPalette::WindowText, Black);
     p.setColor(QPalette::Base, White);
     p.setColor(QPalette::AlternateBase, LightGreen);
@@ -250,6 +256,15 @@ QFont monoFont()
     QFont mono = QFontDatabase::systemFont(QFontDatabase::FixedFont);
     mono.setPointSizeF(QGuiApplication::font().pointSizeF());
     return mono;
+}
+
+void makeCard(QWidget *widget)
+{
+    widget->setObjectName("card");
+    widget->setAttribute(Qt::WA_StyledBackground);
+    QPalette p = widget->palette();
+    p.setColor(QPalette::Window, White); // children that fill with the window colour stay white
+    widget->setPalette(p);
 }
 
 void setPrimary(QPushButton *button)

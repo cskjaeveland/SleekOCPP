@@ -38,6 +38,9 @@ void apply(QApplication &app);
 /// Fixed-width font at the size of the normal UI font (for JSON frames and payloads).
 QFont monoFont();
 
+/// Turns @p widget into a white content card with a thin border (the page background is Light Green).
+void makeCard(QWidget *widget);
+
 /// Marks @p button as the primary (orange) action. Use for at most one button per view.
 void setPrimary(QPushButton *button);
 

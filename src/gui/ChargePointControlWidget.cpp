@@ -32,6 +32,17 @@ QGroupBox *group(const QString &title, QFormLayout **form)
     return box;
 }
 
+/// Buttons at their natural width, left-aligned with the input column (a full-width button is too loud).
+QHBoxLayout *buttonRow(std::initializer_list<QPushButton *> buttons)
+{
+    auto *row = new QHBoxLayout;
+    row->setSpacing(8);
+    for (QPushButton *b : buttons)
+        row->addWidget(b);
+    row->addStretch(1);
+    return row;
+}
+
 QSpinBox *spin(int min, int max, int value = 0)
 {
     auto *s = new QSpinBox;
@@ -118,9 +129,9 @@ QWidget *ChargePointControlWidget::buildChargingGroup()
     m_idTag->setToolTip("idTag sent in RemoteStartTransaction. Entered per start.");
     form->addRow("idTag", m_idTag);
     form->addRow("Connector", m_startConnector);
-    form->addRow(start);
+    form->addRow(QString(), buttonRow({start}));
     form->addRow("Transaction id", m_transactionId);
-    form->addRow(stop);
+    form->addRow(QString(), buttonRow({stop}));
 
     connect(start, &QPushButton::clicked, this, [this] {
         const QString tag = m_idTag->text().trimmed();
@@ -176,10 +187,7 @@ QWidget *ChargePointControlWidget::buildProfileGroup()
     form->addRow("Duration", m_duration);
     auto *set = new QPushButton("Send SetChargingProfile");
     auto *clear = new QPushButton("Clear all profiles");
-    auto *buttons = new QHBoxLayout;
-    buttons->addWidget(set);
-    buttons->addWidget(clear);
-    form->addRow(buttons);
+    form->addRow(QString(), buttonRow({set, clear}));
 
     connect(set, &QPushButton::clicked, this, [this] {
         // A TxProfile applies to one transaction; use the one in the stop form.
@@ -255,7 +263,7 @@ QWidget *ChargePointControlWidget::buildRawGroup()
     auto *send = new QPushButton("Send");
     form->addRow("Action", m_rawAction);
     form->addRow("Payload", m_rawPayload);
-    form->addRow(send);
+    form->addRow(QString(), buttonRow({send}));
 
     connect(send, &QPushButton::clicked, this, [this] {
         const QString action = m_rawAction->text().trimmed();

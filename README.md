@@ -79,6 +79,7 @@ The GUI follows the Zaptec brand guidelines (brand.zaptec.com). Everything lives
 
 - **Logo:** the official black logo from brand.zaptec.com is in `assets/brand/zaptec-logo.svg` and compiled into the app. Use it as supplied; never redraw it. Without the file the header shows a labelled placeholder.
 - **Font:** Söhne is used when it is installed on the computer (Linux: `~/.local/share/fonts`, macOS: Font Book). It is licensed per user, so it is not in the repository or the app. Without it, Segoe UI or the system font is used.
+- **Title bar:** the green header is the title bar (`src/gui/WindowChrome.*`). On Linux and Windows the window is frameless and the header has its own minimise / maximise / close buttons; drag the header to move, double-click it to maximise, drag the window edges to resize. On macOS (Qt 6.9+) the native window buttons sit on the green header. Set `SLEEKOCPP_NATIVE_TITLEBAR=1` to get the system title bar back.
 - `src/gui/theme/*.png` are the arrow images used by the style sheet.
 
 ## REST API

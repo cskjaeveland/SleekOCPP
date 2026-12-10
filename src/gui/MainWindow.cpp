@@ -18,6 +18,7 @@
 #include "gui/ChargePointListWidget.h"
 #include "gui/Theme.h"
 #include "gui/TransactionsWidget.h"
+#include "gui/WindowChrome.h"
 
 namespace {
 
@@ -90,10 +91,12 @@ MainWindow::MainWindow(const AppConfig &config, CentralSystem *centralSystem, QW
     connect(nav, &QTabBar::currentChanged, tabs, &QTabWidget::setCurrentIndex);
     connect(tabs, &QTabWidget::currentChanged, nav, &QTabBar::setCurrentIndex);
 
-    layout->addWidget(Theme::makeHeader(nav, central));
+    auto *header = Theme::makeHeader(nav, central);
+    layout->addWidget(header);
     layout->addWidget(m_banner);
     layout->addWidget(tabs, 1);
     setCentralWidget(central);
+    WindowChrome::install(this, header); // the green header doubles as the title bar
 
     m_status = new QLabel(this);
     statusBar()->addWidget(m_status);

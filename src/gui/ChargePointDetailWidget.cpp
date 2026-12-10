@@ -74,9 +74,10 @@ ChargePointDetailWidget::ChargePointDetailWidget(CentralSystem *centralSystem, Q
     outer->addWidget(m_hint);
 
     m_content = new QWidget(this);
+    Theme::makeCard(m_content);
     outer->addWidget(m_content);
     auto *layout = new QVBoxLayout(m_content);
-    layout->setContentsMargins(0, 0, 0, 0);
+    layout->setContentsMargins(20, 16, 20, 16);
 
     m_title = new QLabel(m_content);
     m_title->setProperty("role", "title");

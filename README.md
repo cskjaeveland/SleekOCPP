@@ -77,8 +77,8 @@ The same settings can be put in `~/Library/Preferences/SleekOCPP/sleekocpp.ini` 
 
 The GUI follows the Zaptec brand guidelines (brand.zaptec.com). Everything lives in `src/gui/Theme.*`: palette, font stack and one application style sheet. Zaptec Green is the main surface (header, selection, empty states), Black carries text, and Orange marks only the one primary action of a view (`Theme::setPrimary`). Never put white or orange text on green.
 
-- **Logo:** the header shows a labelled placeholder until the official logo is added. Download it from brand.zaptec.com (Brand identity → Logo) and save it as `assets/brand/zaptec-logo.svg` (or `.png`), then re-run CMake. Never redraw it.
-- **Font:** Söhne is used when installed (it is licensed per user and not bundled), then Segoe UI, then the system font.
+- **Logo:** the official black logo from brand.zaptec.com is in `assets/brand/zaptec-logo.svg` and compiled into the app. Use it as supplied; never redraw it. Without the file the header shows a labelled placeholder.
+- **Font:** Söhne is used when it is installed on the computer (Linux: `~/.local/share/fonts`, macOS: Font Book). It is licensed per user, so it is not in the repository or the app. Without it, Segoe UI or the system font is used.
 - `src/gui/theme/*.png` are the arrow images used by the style sheet.
 
 ## REST API

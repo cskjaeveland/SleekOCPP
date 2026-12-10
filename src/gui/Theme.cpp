@@ -1,7 +1,7 @@
 #include "gui/Theme.h"
 
 #include <QApplication>
-#include <QFile>
+#include <QImageReader>
 #include <QFontDatabase>
 #include <QHBoxLayout>
 #include <QHeaderView>
@@ -52,8 +52,8 @@ QToolTip { background: @black; color: @white; border: none; padding: 4px 8px; }
 
 /* Header: the green brand surface, black text. */
 QWidget#appHeader { background: @green; }
-QLabel#appName { font-size: 20px; font-weight: 300; padding-right: 24px; }
-QLabel#logoPlaceholder { border: 1px dashed @black; padding: 4px 8px; font-size: 11px; }
+QLabel#appName { font-size: 17px; padding-right: 32px; }
+QLabel#logoPlaceholder { border: 1px dashed @black; padding: 4px 8px; margin: 12px 8px; font-size: 11px; }
 QTabBar#mainNav { background: transparent; }
 QTabBar#mainNav::tab { background: transparent; border: none; border-bottom: 3px solid transparent;
                        padding: 10px 4px 9px 4px; margin-right: 24px; font-weight: 500; }
@@ -191,15 +191,22 @@ void repolish(QWidget *w)
     w->update();
 }
 
-/// The official logo, if its file was added to assets/brand/ (see src/CMakeLists.txt).
-QPixmap logo()
+/// The official logo, if its file was added to assets/brand/ (see src/CMakeLists.txt), rendered at
+/// @p height logical pixels for a screen with device pixel ratio @p ratio. Null if there is no logo.
+QPixmap logo(int height, qreal ratio)
 {
     for (const char *path : {":/brand/zaptec-logo.svg", ":/brand/zaptec-logo.png"}) {
-        if (!QFile::exists(path))
+        QImageReader reader(path);
+        if (!reader.canRead())
             continue;
-        QPixmap p(path);
-        if (!p.isNull())
-            return p;
+        const QSize size = reader.size(); // SVGs are rendered at the requested size, so they stay sharp
+        if (size.isValid() && size.height() > 0)
+            reader.setScaledSize(QSize(qRound(size.width() * height * ratio / size.height()), qRound(height * ratio)));
+        QPixmap pixmap = QPixmap::fromImage(reader.read());
+        if (pixmap.isNull())
+            continue;
+        pixmap.setDevicePixelRatio(ratio);
+        return pixmap;
     }
     return {};
 }
@@ -302,11 +309,13 @@ QWidget *makeHeader(QWidget *nav, QWidget *parent)
     header->setObjectName("appHeader");
     header->setAttribute(Qt::WA_StyledBackground);
     auto *layout = new QHBoxLayout(header);
-    layout->setContentsMargins(24, 12, 24, 0);
+    layout->setContentsMargins(16, 0, 24, 0);
     layout->setSpacing(0);
 
+    // The official SVG already has a margin of about 22 % of its height on every side. With the extra
+    // label margins, the clear space around the logo is at least the width of the Z-mark, as the brand requires.
     auto *logoLabel = new QLabel(header);
-    const QPixmap logoPixmap = logo();
+    const QPixmap logoPixmap = logo(36, header->devicePixelRatioF());
     if (logoPixmap.isNull()) {
         // Never draw an imitation of the logo. The official file goes in assets/brand/.
         logoLabel->setObjectName("logoPlaceholder");
@@ -314,10 +323,9 @@ QWidget *makeHeader(QWidget *nav, QWidget *parent)
         logoLabel->setToolTip("Placeholder: add the official logo as assets/brand/zaptec-logo.svg or .png");
     } else {
         logoLabel->setObjectName("logo");
-        const qreal ratio = logoLabel->devicePixelRatioF();
-        QPixmap scaled = logoPixmap.scaledToHeight(qRound(24 * ratio), Qt::SmoothTransformation);
-        scaled.setDevicePixelRatio(ratio);
-        logoLabel->setPixmap(scaled);
+        logoLabel->setAccessibleName("Zaptec");
+        logoLabel->setPixmap(logoPixmap);
+        logoLabel->setContentsMargins(0, 11, 0, 11);
     }
     layout->addWidget(logoLabel, 0, Qt::AlignVCenter);
     layout->addSpacing(24);

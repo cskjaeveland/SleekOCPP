@@ -26,7 +26,14 @@ public:
         // Only the header makes room for the title bar; everything else is laid out below it.
         for (QWidget *w : {static_cast<QWidget *>(window), window->centralWidget(), header})
             w->setAttribute(Qt::WA_ContentsMarginsRespectsSafeArea, false);
+        // Whatever shows above the header (the title bar strip) is green like the header; the page below stays light green.
+        QWidget *central = window->centralWidget();
+        central->setObjectName("appCentral");
+        central->setAttribute(Qt::WA_StyledBackground);
+        window->setStyleSheet(QString("QMainWindow { background: %1; } QWidget#appCentral { background: %2; }")
+                                  .arg(Theme::Green.name(), Theme::LightGreen.name()));
         window->installEventFilter(this);
+        header->installEventFilter(this);
     }
 
     bool eventFilter(QObject *object, QEvent *event) override
@@ -35,6 +42,18 @@ public:
             m_connected = true;
             connect(m_window->windowHandle(), &QWindow::safeAreaMarginsChanged, this, [this] { update(); });
             update();
+        }
+        // The expanded client area has no native drag region, so the header moves the window.
+        if (object == m_header && event->type() == QEvent::MouseButtonPress && m_window->windowHandle()) {
+            auto *e = static_cast<QMouseEvent *>(event);
+            if (e->button() == Qt::LeftButton && !m_header->childAt(e->position().toPoint())) {
+                m_window->windowHandle()->startSystemMove();
+                return true;
+            }
+        }
+        if (object == m_header && event->type() == QEvent::MouseButtonDblClick) {
+            m_window->isMaximized() ? m_window->showNormal() : m_window->showMaximized();
+            return true;
         }
         return false;
     }
